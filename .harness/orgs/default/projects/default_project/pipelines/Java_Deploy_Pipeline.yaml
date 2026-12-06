@@ -1,0 +1,49 @@
+pipeline:
+  id: Java_Deploy_Pipeline
+  name: Java Deploy Pipeline
+  description: Builds the Java Gradle app and deploys it on Harness Cloud infrastructure.
+  tags:
+    ai_generated: ""
+  inputs:
+    ref:
+      type: string
+      required: true
+      default: main
+      description: Branch or tag to check out
+  clone:
+    enabled: true
+    connector: account.connector_Github_271b
+    repo: ChauhanSandeep/ticket-booking
+    ref: ${{ inputs.ref }}
+  stages:
+    - id: deploy
+      name: Deploy
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      steps:
+        - id: build_package
+          name: Build Package
+          run:
+            container:
+              image: eclipse-temurin:17-jdk
+            script: ./gradlew clean build -x test
+        - id: deploy_app
+          name: Deploy App
+          run:
+            container:
+              image: eclipse-temurin:17-jdk
+            script: |
+              mkdir -p /tmp/deploy
+              JAR=$(ls build/libs/*.jar | grep -v plain | head -n 1)
+              cp "$JAR" /tmp/deploy/app.jar
+              nohup java -jar /tmp/deploy/app.jar > /tmp/deploy/app.log 2>&1 &
+              sleep 20
+              if ! kill -0 $! 2>/dev/null; then
+                echo "Application failed to start"
+                cat /tmp/deploy/app.log
+                exit 1
+              fi
+              echo "Application deployed and running"
+              tail -n 20 /tmp/deploy/app.log
