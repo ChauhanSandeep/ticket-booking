@@ -54,11 +54,12 @@ class HoldCleanupServiceTest {
     @Test
     void releaseHoldIfExpired_shouldExpireActiveHoldAndReleaseSeats() {
         setupClock();
+        LocalDateTime mockedNow = LocalDateTime.now(clock);
         Event event = createEvent();
         SeatHold expiredHold = SeatHold.builder()
                 .id(1L).holdId(UUID.randomUUID()).event(event).userId("user-1")
-                .status(HoldStatus.ACTIVE).expiresAt(LocalDateTime.now().minusMinutes(1))
-                .createdAt(LocalDateTime.now().minusMinutes(6)).build();
+                .status(HoldStatus.ACTIVE).expiresAt(mockedNow.minusMinutes(1))
+                .createdAt(mockedNow.minusMinutes(6)).build();
 
         Seat seat1 = Seat.builder().id(1L).event(event).seatNumber("1").status(SeatStatus.HELD).hold(expiredHold).build();
         Seat seat2 = Seat.builder().id(2L).event(event).seatNumber("2").status(SeatStatus.HELD).hold(expiredHold).build();
