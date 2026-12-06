@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ticket-booking-config
+  namespace: ticket-booking
+data:
+  SPRING_PROFILES_ACTIVE: prod
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres.example.internal:5432/ticketbooking
+  BOOKING_HOLD_DURATION_MINUTES: "5"

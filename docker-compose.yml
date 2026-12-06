@@ -3,11 +3,25 @@ version: '3.8'
 
 services:
   app:
-    # Build image from the Dockerfile in this directory
     build: .
-    # host:container — expose container's 8080 on localhost:8080
     ports:
       - "8080:8080"
-    # Env vars injected into the container at runtime
     environment:
-      - SPRING_PROFILES_ACTIVE=default
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/ticketbooking
+      - SPRING_DATASOURCE_USERNAME=ticketbooking
+      - SPRING_DATASOURCE_PASSWORD=ticketbooking
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ticketbooking
+      POSTGRES_USER: ticketbooking
+      POSTGRES_PASSWORD: ticketbooking
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:

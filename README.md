@@ -34,13 +34,33 @@ A backend API for booking event tickets with a hold-then-confirm reservation pat
 ```
 
 The application starts on `http://localhost:8080`.
-Two sample events are pre-loaded via `data.sql`.
+When using the default profile, two sample events are pre-loaded via `data.sql`.
 
 ### Run with Docker
 
 ```bash
 docker-compose up --build
 ```
+
+The compose setup starts PostgreSQL and runs the application with the `prod`
+profile. The default profile continues to use the in-memory H2 database when
+running with `./gradlew bootRun`.
+
+### Production configuration
+
+Production runs with `SPRING_PROFILES_ACTIVE=prod`, PostgreSQL, and Flyway
+migrations. Set these environment variables before starting the container:
+
+```bash
+SPRING_DATASOURCE_URL=jdbc:postgresql://db-host:5432/ticketbooking
+SPRING_DATASOURCE_USERNAME=ticketbooking
+SPRING_DATASOURCE_PASSWORD=change-me
+```
+
+Kubernetes deployment examples and the Harness pipeline template are in
+[`deploy/k8s/`](deploy/k8s/) and [`.harness/pipeline.yaml`](.harness/pipeline.yaml).
+Copy the example Secret, replace the registry, database, cluster, and Harness
+connector placeholders, and do not commit real credentials.
 
 ### Run Tests
 

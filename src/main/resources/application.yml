@@ -24,6 +24,9 @@ spring:
     init:
       mode: always
 
+  flyway:
+    enabled: false
+
   h2:
     console:
       enabled: true
@@ -35,3 +38,14 @@ server:
 booking:
   hold:
     duration-minutes: 5
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
