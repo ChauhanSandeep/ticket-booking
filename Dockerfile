@@ -1,16 +1,14 @@
-# ---- Stage 1: build (JDK + Gradle, discarded after build) ----
-FROM eclipse-temurin:17-jdk AS build
+# ---- Stage 1: build (Gradle + JDK, discarded after build) ----
+FROM gradle:8.12-jdk17 AS build
 WORKDIR /app
 
 # Copy build files first so dependency layer caches across source changes
-COPY gradle/ gradle/
-COPY gradlew build.gradle settings.gradle ./
-RUN chmod +x gradlew
-RUN ./gradlew dependencies --no-daemon
+COPY build.gradle settings.gradle ./
+RUN gradle dependencies --no-daemon
 
 # Source changes here don't invalidate the cached dependencies layer above
 COPY src/ src/
-RUN ./gradlew bootJar --no-daemon -x test
+RUN gradle bootJar --no-daemon -x test
 
 # ---- Stage 2: runtime (JRE only — this is the image that ships) ----
 FROM eclipse-temurin:17-jre

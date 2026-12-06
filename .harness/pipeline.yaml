@@ -1,0 +1,74 @@
+pipeline:
+  name: ticket-booking-deploy
+  identifier: ticket_booking_deploy
+  projectIdentifier: REPLACE_PROJECT_IDENTIFIER
+  orgIdentifier: REPLACE_ORG_IDENTIFIER
+  tags: {}
+  stages:
+    - stage:
+        name: Build and Push
+        identifier: build_and_push
+        type: CI
+        spec:
+          cloneCodebase: true
+          infrastructure:
+            type: KubernetesDirect
+            spec:
+              connectorRef: REPLACE_BUILD_CLUSTER_CONNECTOR
+              namespace: harness-ci
+              automountServiceAccountToken: true
+              nodeSelector: {}
+              os: Linux
+          execution:
+            steps:
+              - step:
+                  type: Run
+                  name: Test
+                  identifier: test
+                  spec:
+                    connectorRef: REPLACE_DOCKER_CONNECTOR
+                    image: gradle:8.10.2-jdk17
+                    shell: Bash
+                    command: ./gradlew clean test
+              - step:
+                  type: BuildAndPushDockerRegistry
+                  name: Build and push image
+                  identifier: build_and_push_image
+                  spec:
+                    connectorRef: REPLACE_DOCKER_CONNECTOR
+                    repo: REPLACE_REGISTRY_REPOSITORY
+                    tags:
+                      - <+pipeline.sequenceId>
+                      - <+codebase.commitSha>
+                    dockerfile: Dockerfile
+    - stage:
+        name: Deploy
+        identifier: deploy
+        type: Deployment
+        spec:
+          deploymentType: Kubernetes
+          service:
+            serviceRef: ticket_booking
+            serviceInputs:
+              serviceDefinition:
+                type: Kubernetes
+                spec:
+                  artifacts:
+                    - type: DockerRegistry
+                      spec:
+                        tag: <+pipeline.sequenceId>
+          environment:
+            environmentRef: REPLACE_ENVIRONMENT
+            deployToAll: false
+            infrastructureDefinitions:
+              - identifier: REPLACE_INFRASTRUCTURE_IDENTIFIER
+          execution:
+            steps:
+              - step:
+                  type: K8sRollingDeploy
+                  name: Rollout deployment
+                  identifier: rollout_deployment
+                  spec:
+                    skipDryRun: false
+                    pruningEnabled: false
+                  timeout: 10m
